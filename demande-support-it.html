@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demande de support IT — Liquidation Marie</title>
+<style>
+  :root{
+    --bg:#F4F2EC;
+    --panel:#FFFFFF;
+    --ink:#23211C;
+    --ink-soft:#6B6859;
+    --line:#E1DDD0;
+    --accent:#B5481F;
+    --accent-soft:#F2E2D8;
+    --ok:#2F6B3C;
+    --ok-soft:#E0EEE0;
+    --mono:'Courier New', monospace;
+    --sans:-apple-system, Segoe UI, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);}
+  .wrap{max-width:560px;margin:0 auto;padding:36px 18px 60px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 6px;text-align:center;}
+  h1{margin:0 0 6px;font-size:24px;text-align:center;font-weight:700;letter-spacing:-0.01em;}
+  .sub{text-align:center;color:var(--ink-soft);font-size:13.5px;margin:0 0 26px;}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:24px 22px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);margin-bottom:6px;}
+  .field input, .field select, .field textarea{
+    width:100%;font-family:var(--sans);font-size:15px;padding:11px 12px;border:1px solid var(--line);
+    border-radius:4px;background:#fff;color:var(--ink);
+  }
+  .field textarea{resize:vertical;min-height:80px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media (max-width:480px){.row2{grid-template-columns:1fr;}}
+
+  .btn{
+    width:100%;font-family:var(--sans);font-size:15px;font-weight:600;padding:13px 16px;border-radius:4px;
+    border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;margin-top:6px;
+  }
+  .btn:hover{background:#3a372e;}
+  .btn:disabled{opacity:.5;cursor:default;}
+
+  .err{color:#8E2A2A;font-size:12.5px;margin-top:-8px;margin-bottom:12px;display:none;}
+
+  .confirm{display:none;text-align:center;padding:30px 10px;}
+  .confirm .check{font-size:38px;color:var(--ok);margin-bottom:10px;}
+  .confirm h2{margin:0 0 8px;font-size:19px;}
+  .confirm p{color:var(--ink-soft);font-size:13.5px;margin:0 0 18px;}
+  .ticket-number{
+    display:inline-block;font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:.04em;
+    background:var(--ok-soft);color:var(--ok);padding:10px 22px;border-radius:6px;margin-bottom:18px;
+  }
+  .confirm .note{font-size:12.5px;color:var(--ink-soft);margin-bottom:20px;}
+  .btn.secondary{background:transparent;color:var(--ink);}
+  .btn.secondary:hover{background:#0000000a;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Liquidation Marie — Support informatique</p>
+  <h1>Soumettre une demande</h1>
+  <p class="sub">Décrivez votre problème, un technicien s'en occupera et fera le suivi.</p>
+
+  <div class="card" id="formCard">
+    <div class="field">
+      <label>Votre nom</label>
+      <input id="f-demandeur" type="text" placeholder="Prénom et nom">
+    </div>
+    <div class="field">
+      <label>Titre de la demande</label>
+      <input id="f-titre" type="text" placeholder="Ex. : Imprimante hors ligne au bureau 2">
+    </div>
+    <div class="err" id="err-titre">Le titre est requis.</div>
+
+    <div class="field">
+      <label>Description du problème</label>
+      <textarea id="f-desc" placeholder="Expliquez ce qui se passe, depuis quand, sur quel appareil..."></textarea>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>Type de problème</label>
+        <select id="f-type">
+          <option>Matériel</option>
+          <option>Logiciel</option>
+          <option>Réseau</option>
+          <option>Compte / Accès</option>
+          <option>Imprimante</option>
+          <option>Autre</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Urgence</label>
+        <select id="f-priorite">
+          <option>Basse</option>
+          <option selected>Normale</option>
+          <option>Haute</option>
+          <option>Urgente</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn" id="btnSubmit">Envoyer la demande</button>
+  </div>
+
+  <div class="card confirm" id="confirmCard">
+    <div class="check">&#10003;</div>
+    <h2>Demande envoyée</h2>
+    <p>Votre ticket a été créé et sera traité par l'équipe IT.</p>
+    <div class="ticket-number" id="ticketNumberOut">#000</div>
+    <p class="note">Notez ce numéro — il vous permettra de faire un suivi avec l'équipe IT.</p>
+    <button class="btn secondary" onclick="resetForm()">Soumettre une autre demande</button>
+  </div>
+</div>
+
+<script>
+function escapeHtml(s){
+  const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML;
+}
+
+async function submitTicket(){
+  const titre = document.getElementById('f-titre').value.trim();
+  const errEl = document.getElementById('err-titre');
+  if(!titre){
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+
+  const btn = document.getElementById('btnSubmit');
+  btn.disabled = true;
+  btn.textContent = 'Envoi...';
+
+  try{
+    let data = {tickets: [], nextId: 1};
+    try{
+      const res = await window.storage.get('tickets-data', true);
+      if(res) data = JSON.parse(res.value);
+    }catch(e){
+      // pas de données existantes encore, on part de zéro
+    }
+
+    const now = new Date().toISOString();
+    const ticket = {
+      id: data.nextId || 1,
+      titre,
+      description: document.getElementById('f-desc').value.trim(),
+      demandeur: document.getElementById('f-demandeur').value.trim(),
+      assigne: '',
+      type: document.getElementById('f-type').value,
+      priorite: document.getElementById('f-priorite').value,
+      statut: 'Nouveau',
+      creeLe: now,
+      majLe: now,
+      historique: [{ts: now, texte: 'Ticket créé par l\'employé via le formulaire de demande.'}]
+    };
+
+    data.tickets = data.tickets || [];
+    data.tickets.push(ticket);
+    data.nextId = ticket.id + 1;
+
+    await window.storage.set('tickets-data', JSON.stringify(data), true);
+
+    document.getElementById('ticketNumberOut').textContent = '#' + ticket.id;
+    document.getElementById('formCard').style.display = 'none';
+    document.getElementById('confirmCard').style.display = 'block';
+  }catch(e){
+    alert('Une erreur est survenue lors de l\'envoi. Réessayez ou contactez l\'équipe IT directement.');
+    console.error(e);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = 'Envoyer la demande';
+  }
+}
+
+function resetForm(){
+  document.getElementById('f-demandeur').value = '';
+  document.getElementById('f-titre').value = '';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-type').value = 'Matériel';
+  document.getElementById('f-priorite').value = 'Normale';
+  document.getElementById('confirmCard').style.display = 'none';
+  document.getElementById('formCard').style.display = 'block';
+}
+
+document.getElementById('btnSubmit').addEventListener('click', submitTicket);
+</script>
+</body>
+</html>

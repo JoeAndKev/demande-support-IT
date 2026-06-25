@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Support IT — Liquidation Marie</title>
+<style>
+  :root{
+    --bg:#F4F2EC;
+    --panel:#FFFFFF;
+    --ink:#23211C;
+    --ink-soft:#6B6859;
+    --line:#E1DDD0;
+    --accent:#B5481F;
+    --accent-soft:#F2E2D8;
+    --ok:#2F6B3C;
+    --ok-soft:#E0EEE0;
+    --warn:#9A6B0E;
+    --warn-soft:#F5E8CC;
+    --crit:#8E2A2A;
+    --crit-soft:#F4DEDE;
+    --mono: 'Courier New', monospace;
+    --sans: -apple-system, Segoe UI, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px;}
+  header.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
+  .brand-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 4px;}
+  h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-0.01em;}
+  .head-right{display:flex;align-items:flex-end;gap:18px;}
+  .ticket-count{font-family:var(--mono);font-size:13px;color:var(--ink-soft);text-align:right;}
+  .ticket-count b{color:var(--ink);font-size:20px;display:block;}
+  .session-info{text-align:right;font-size:12.5px;color:var(--ink-soft);}
+  .session-info b{color:var(--ink);display:block;font-size:13.5px;}
+  .session-info a{color:var(--accent);cursor:pointer;text-decoration:underline;font-size:12px;}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px;}
+  .toolbar select, .toolbar input[type=text]{font-family:var(--sans);font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:3px;background:var(--panel);color:var(--ink);}
+  .toolbar input[type=text]{flex:1;min-width:160px;}
+  .btn{font-family:var(--sans);font-size:13px;font-weight:600;padding:9px 16px;border-radius:3px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;}
+  .btn:hover{background:#3a372e;}
+  .btn.secondary{background:transparent;color:var(--ink);}
+  .btn.secondary:hover{background:#0000000a;}
+  table.tickets{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);}
+  table.tickets th{text-align:left;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);padding:10px 12px;border-bottom:2px solid var(--ink);background:#FAF8F2;}
+  table.tickets td{padding:11px 12px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle;}
+  table.tickets tr{cursor:pointer;}
+  table.tickets tr:hover td{background:#FAF6EE;}
+  table.tickets tr.closed td{color:var(--ink-soft);}
+  .pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:700;font-family:var(--mono);letter-spacing:.02em;white-space:nowrap;}
+  .pri-urgente{background:var(--crit-soft);color:var(--crit);}
+  .pri-haute{background:var(--warn-soft);color:var(--warn);}
+  .pri-normale{background:#E7E4D7;color:var(--ink-soft);}
+  .pri-basse{background:#EFEFE9;color:#999584;}
+  .st-nouveau{background:#E3E9F2;color:#2E4F86;}
+  .st-encours{background:var(--accent-soft);color:var(--accent);}
+  .st-attente{background:var(--warn-soft);color:var(--warn);}
+  .st-resolu{background:var(--ok-soft);color:var(--ok);}
+  .st-ferme{background:#E7E4D7;color:var(--ink-soft);}
+  .id-col{font-family:var(--mono);color:var(--ink-soft);font-size:12.5px;}
+  .empty-state{padding:50px 20px;text-align:center;color:var(--ink-soft);background:var(--panel);border:1px dashed var(--line);}
+  .overlay{position:fixed;inset:0;background:rgba(35,33,28,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;z-index:50;}
+  .overlay.show{display:flex;}
+  .modal{background:var(--panel);width:100%;max-width:640px;border:1px solid var(--ink);border-radius:4px;padding:0;}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:2px solid var(--ink);}
+  .modal-head h2{margin:0;font-size:17px;}
+  .modal-head .x{cursor:pointer;font-size:20px;color:var(--ink-soft);background:none;border:none;}
+  .modal-body{padding:20px 22px;max-height:72vh;overflow-y:auto;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:11.5px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);margin-bottom:5px;}
+  .field input, .field select, .field textarea{width:100%;font-family:var(--sans);font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);}
+  .field textarea{resize:vertical;min-height:64px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .modal-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;}
+  .meta-line{font-size:12px;color:var(--ink-soft);margin-bottom:16px;font-family:var(--mono);}
+  .hist{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;}
+  .hist h3{font-size:13px;margin:0 0 10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);}
+  .hist-item{border-left:2px solid var(--accent);padding:4px 0 10px 12px;margin-bottom:6px;}
+  .hist-item .ts{font-family:var(--mono);font-size:11px;color:var(--ink-soft);}
+  .hist-item .txt{font-size:13.5px;margin-top:2px;}
+  .add-hist{display:flex;gap:8px;margin-top:12px;}
+  .add-hist input{flex:1;}
+  .loading{padding:60px;text-align:center;color:var(--ink-soft);font-family:var(--mono);font-size:13px;}
+  #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .login-card{background:var(--panel);border:1px solid var(--ink);border-radius:6px;padding:30px 28px;width:100%;max-width:380px;}
+  .login-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);text-align:center;margin:0 0 6px;}
+  .login-title{font-size:20px;font-weight:700;text-align:center;margin:0 0 22px;}
+  .login-err{color:var(--crit);font-size:12.5px;margin:-6px 0 12px;display:none;text-align:center;}
+  .login-foot-link{text-align:center;margin-top:14px;font-size:12.5px;color:var(--ink-soft);}
+  .user-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);}
+  .user-row .uname{font-weight:600;font-size:13.5px;}
+  .user-row .urole{font-family:var(--mono);font-size:11px;color:var(--ink-soft);text-transform:uppercase;}
+  .user-row .del{color:var(--crit);font-size:12px;cursor:pointer;background:none;border:none;text-decoration:underline;}
+  #appScreen{display:none;}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <p class="login-eyebrow">Liquidation Marie — Support IT</p>
+    <h1 class="login-title" id="loginTitle">Connexion</h1>
+    <div class="login-err" id="loginErr"></div>
+    <div class="field"><label>Nom d'utilisateur</label><input id="login-nom" type="text" autocomplete="username"></div>
+    <div class="field"><label>Mot de passe</label><input id="login-pass" type="password" autocomplete="current-password"></div>
+    <button class="btn" style="width:100%" id="btnLogin">Se connecter</button>
+    <div class="login-foot-link" id="loginFootLink"></div>
+  </div>
+</div>
+
+<div id="appScreen">
+<div class="wrap" id="app">
+  <header class="top">
+    <div>
+      <p class="brand-eyebrow">Liquidation Marie — Support informatique</p>
+      <h1>Suivi des tickets IT</h1>
+    </div>
+    <div class="head-right">
+      <div class="session-info">
+        <b id="sessionName"></b>
+        <span id="sessionRole"></span> · <a onclick="logout()">Se déconnecter</a>
+      </div>
+      <div class="ticket-count"><b id="countOpen">0</b>tickets ouverts</div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="Rechercher un ticket (titre, demandeur, assigné)...">
+    <select id="filterStatut">
+      <option value="">Tous les statuts</option>
+      <option>Nouveau</option>
+      <option>En cours</option>
+      <option>En attente</option>
+      <option>Résolu</option>
+      <option>Fermé</option>
+    </select>
+    <select id="filterPriorite">
+      <option value="">Toutes les priorités</option>
+      <option>Urgente</option>
+      <option>Haute</option>
+      <option>Normale</option>
+      <option>Basse</option>
+    </select>
+    <select id="filterAssigne">
+      <option value="">Tous les assignés</option>
+    </select>
+    <button class="btn" id="btnNew">+ Nouveau ticket</button>
+    <button class="btn secondary" id="btnUsers" style="display:none;">Gérer les comptes</button>
+  </div>
+
+  <div id="tableHolder"><div class="loading">Chargement des tickets...</div></div>
+</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+const TYPES = ["Matériel","Logiciel","Réseau","Compte / Accès","Imprimante","Autre"];
+const STATUTS = ["Nouveau","En cours","En attente","Résolu","Fermé"];
+const PRIORITES = ["Urgente","Haute","Normale","Basse"];
+
+let tickets = [];
+let nextId = 1;
+let users = [];
+let currentUser = null;
+
+function statClass(s){return {"Nouveau":"st-nouveau","En cours":"st-encours","En attente":"st-attente","Résolu":"st-resolu","Fermé":"st-ferme"}[s] || "st-nouveau";}
+function priClass(p){return {"Urgente":"pri-urgente","Haute":"pri-haute","Normale":"pri-normale","Basse":"pri-basse"}[p] || "pri-normale";}
+function fmtDate(iso){const d=new Date(iso);return d.toLocaleDateString('fr-CA',{year:'numeric',month:'2-digit',day:'2-digit'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'});}
+function escapeHtml(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+function norm(s){return (s||'').trim().toLowerCase();}
+
+async function loadUsers(){
+  try{ const res = await window.storage.get('users-data', true); users = res ? JSON.parse(res.value) : []; }
+  catch(e){ users = []; }
+}
+async function saveUsers(){ await window.storage.set('users-data', JSON.stringify(users), true); }
+
+async function initLogin(){ await loadUsers(); renderLoginScreen(); }
+
+function renderLoginScreen(){
+  const errEl = document.getElementById('loginErr');
+  errEl.style.display = 'none';
+  if(users.length === 0){
+    document.getElementById('loginTitle').textContent = 'Créer le compte administrateur';
+    document.getElementById('btnLogin').textContent = 'Créer le compte';
+    document.getElementById('loginFootLink').innerHTML = 'Premier compte = administrateur (accès complet).';
+  } else {
+    document.getElementById('loginTitle').textContent = 'Connexion';
+    document.getElementById('btnLogin').textContent = 'Se connecter';
+    document.getElementById('loginFootLink').innerHTML = '';
+  }
+}
+
+async function handleLoginSubmit(){
+  const nom = document.getElementById('login-nom').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('loginErr');
+  if(!nom || !pass){ errEl.textContent = "Entrez un nom d'utilisateur et un mot de passe."; errEl.style.display='block'; return; }
+
+  if(users.length === 0){
+    const u = {nom, pass, role:'admin'};
+    users.push(u);
+    await saveUsers();
+    currentUser = {nom: u.nom, role: u.role};
+    enterApp();
+    return;
+  }
+  const match = users.find(u => norm(u.nom) === norm(nom) && u.pass === pass);
+  if(!match){ errEl.textContent = 'Nom d\'utilisateur ou mot de passe incorrect.'; errEl.style.display='block'; return; }
+  currentUser = {nom: match.nom, role: match.role};
+  enterApp();
+}
+
+function logout(){
+  currentUser = null;
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('login-nom').value = '';
+  document.getElementById('login-pass').value = '';
+  renderLoginScreen();
+}
+
+function enterApp(){
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  document.getElementById('sessionName').textContent = currentUser.nom;
+  document.getElementById('sessionRole').textContent = currentUser.role === 'admin' ? 'Administrateur' : 'Technicien';
+  document.getElementById('btnUsers').style.display = currentUser.role === 'admin' ? 'inline-block' : 'none';
+  loadTickets();
+}
+
+function openUserManager(){
+  openModal(`
+    <div class="modal-head"><h2>Gérer les comptes</h2><button class="x" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div id="userList">
+        ${users.map((u,i)=>`
+          <div class="user-row">
+            <div><span class="uname">${escapeHtml(u.nom)}</span> <span class="urole">${u.role}</span></div>
+            ${u.nom===currentUser.nom ? '' : `<button class="del" onclick="deleteUser(${i})">Supprimer</button>`}
+          </div>
+        `).join('')}
+      </div>
+      <div class="hist">
+        <h3>Ajouter un compte</h3>
+        <div class="row2">
+          <div class="field"><label>Nom d'utilisateur</label><input id="nu-nom" type="text"></div>
+          <div class="field"><label>Mot de passe</label><input id="nu-pass" type="text"></div>
+        </div>
+        <div class="field"><label>Rôle</label>
+          <select id="nu-role"><option value="technicien">Technicien</option><option value="admin">Administrateur</option></select>
+        </div>
+        <button class="btn" onclick="addUser()">Ajouter le compte</button>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn secondary" onclick="closeModal()">Fermer</button></div>
+  `);
+}
+
+async function addUser(){
+  const nom = document.getElementById('nu-nom').value.trim();
+  const pass = document.getElementById('nu-pass').value;
+  const role = document.getElementById('nu-role').value;
+  if(!nom || !pass){ alert('Nom et mot de passe requis.'); return; }
+  if(users.some(u=>norm(u.nom)===norm(nom))){ alert("Ce nom d'utilisateur existe déjà."); return; }
+  users.push({nom, pass, role});
+  await saveUsers();
+  openUserManager();
+  render();
+}
+
+async function deleteUser(idx){
+  if(!confirm('Supprimer ce compte ?')) return;
+  users.splice(idx,1);
+  await saveUsers();
+  openUserManager();
+}
+
+async function loadTickets(){
+  try{
+    const res = await window.storage.get('tickets-data', true);
+    const data = res ? JSON.parse(res.value) : null;
+    tickets = (data && data.tickets) || [];
+    nextId = (data && data.nextId) || 1;
+  }catch(e){ tickets = []; nextId = 1; }
+  render();
+}
+async function saveTickets(){
+  try{ await window.storage.set('tickets-data', JSON.stringify({tickets, nextId}), true); }
+  catch(e){ console.error('Erreur de sauvegarde', e); }
+}
+
+function visibleTickets(){
+  if(currentUser.role === 'admin') return tickets;
+  return tickets.filter(t => norm(t.assigne) === norm(currentUser.nom));
+}
+
+function getFiltered(){
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const fs = document.getElementById('filterStatut').value;
+  const fp = document.getElementById('filterPriorite').value;
+  const fa = document.getElementById('filterAssigne').value;
+  return visibleTickets().filter(t=>{
+    if(fs && t.statut !== fs) return false;
+    if(fp && t.priorite !== fp) return false;
+    if(fa && t.assigne !== fa) return false;
+    if(q){ const hay=(t.titre+' '+t.demandeur+' '+t.assigne+' '+t.type).toLowerCase(); if(!hay.includes(q)) return false; }
+    return true;
+  }).sort((a,b)=>{
+    const order = {"Urgente":0,"Haute":1,"Normale":2,"Basse":3};
+    if(order[a.priorite] !== order[b.priorite]) return order[a.priorite]-order[b.priorite];
+    return new Date(b.creeLe) - new Date(a.creeLe);
+  });
+}
+
+function refreshAssigneFilter(){
+  const sel = document.getElementById('filterAssigne');
+  const current = sel.value;
+  const pool = currentUser.role === 'admin' ? tickets : visibleTickets();
+  const names = [...new Set(pool.map(t=>t.assigne).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">Tous les assignés</option>' + names.map(n=>`<option ${n===current?'selected':''}>${escapeHtml(n)}</option>`).join('');
+  sel.style.display = currentUser.role === 'admin' ? 'inline-block' : 'none';
+}
+
+function render(){
+  refreshAssigneFilter();
+  const list = getFiltered();
+  const open = visibleTickets().filter(t=>t.statut!=='Résolu' && t.statut!=='Fermé').length;
+  document.getElementById('countOpen').textContent = open;
+
+  const holder = document.getElementById('tableHolder');
+  const allVisible = visibleTickets();
+  if(allVisible.length === 0){
+    holder.innerHTML = `<div class="empty-state">${currentUser.role==='admin' ? 'Aucun ticket pour le moment. Créez le premier avec « + Nouveau ticket ».' : 'Aucun ticket ne vous est assigné pour le moment.'}</div>`;
+    return;
+  }
+  if(list.length === 0){ holder.innerHTML = '<div class="empty-state">Aucun ticket ne correspond à ces filtres.</div>'; return; }
+
+  let rows = list.map(t=>`
+    <tr data-id="${t.id}" class="${(t.statut==='Résolu'||t.statut==='Fermé')?'closed':''}">
+      <td class="id-col">#${t.id}</td>
+      <td>${escapeHtml(t.titre)}</td>
+      <td>${escapeHtml(t.type)}</td>
+      <td><span class="pill ${priClass(t.priorite)}">${t.priorite}</span></td>
+      <td><span class="pill ${statClass(t.statut)}">${t.statut}</span></td>
+      <td>${escapeHtml(t.assigne) || '—'}</td>
+      <td class="id-col">${fmtDate(t.creeLe)}</td>
+    </tr>
+  `).join('');
+
+  holder.innerHTML = `<table class="tickets"><thead><tr><th>ID</th><th>Titre</th><th>Type</th><th>Priorité</th><th>Statut</th><th>Assigné à</th><th>Créé le</th></tr></thead><tbody>${rows}</tbody></table>`;
+  holder.querySelectorAll('tr[data-id]').forEach(tr=>{ tr.addEventListener('click', ()=> openDetail(parseInt(tr.dataset.id))); });
+}
+
+function openModal(html){ document.getElementById('modal').innerHTML = html; document.getElementById('overlay').classList.add('show'); }
+function closeModal(){ document.getElementById('overlay').classList.remove('show'); }
+
+function openNewTicket(){
+  openModal(`
+    <div class="modal-head"><h2>Nouveau ticket</h2><button class="x" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Titre</label><input id="f-titre" type="text" placeholder="Ex. : Imprimante hors ligne au bureau 2"></div>
+      <div class="field"><label>Description</label><textarea id="f-desc" placeholder="Détails du problème..."></textarea></div>
+      <div class="row2">
+        <div class="field"><label>Demandeur</label><input id="f-demandeur" type="text" placeholder="Nom de l'employé"></div>
+        <div class="field"><label>Assigné à</label><input id="f-assigne" type="text" placeholder="Nom du technicien" value="${currentUser.role!=='admin' ? escapeHtml(currentUser.nom) : ''}"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Type de problème</label><select id="f-type">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>
+        <div class="field"><label>Priorité</label><select id="f-priorite">${PRIORITES.map(p=>`<option ${p==='Normale'?'selected':''}>${p}</option>`).join('')}</select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn secondary" onclick="closeModal()">Annuler</button>
+      <button class="btn" onclick="createTicket()">Créer le ticket</button>
+    </div>
+  `);
+}
+
+async function createTicket(){
+  const titre = document.getElementById('f-titre').value.trim();
+  if(!titre){ alert('Le titre est requis.'); return; }
+  const now = new Date().toISOString();
+  const t = {
+    id: nextId++,
+    titre,
+    description: document.getElementById('f-desc').value.trim(),
+    demandeur: document.getElementById('f-demandeur').value.trim(),
+    assigne: document.getElementById('f-assigne').value.trim(),
+    type: document.getElementById('f-type').value,
+    priorite: document.getElementById('f-priorite').value,
+    statut: 'Nouveau',
+    creeLe: now,
+    majLe: now,
+    historique: [{ ts: now, texte: `Ticket créé par ${currentUser.nom}.` }]
+  };
+  tickets.push(t);
+  await saveTickets();
+  closeModal();
+  render();
+}
+
+function openDetail(id){
+  const t = tickets.find(x=>x.id===id);
+  if(!t) return;
+  if(currentUser.role !== 'admin' && norm(t.assigne) !== norm(currentUser.nom)) return;
+  openModal(`
+    <div class="modal-head"><h2>Ticket #${t.id}</h2><button class="x" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="meta-line">Créé le ${fmtDate(t.creeLe)} · Mis à jour le ${fmtDate(t.majLe)}</div>
+      <div class="field"><label>Titre</label><input id="d-titre" type="text" value="${escapeHtml(t.titre)}" ${currentUser.role!=='admin'?'disabled':''}></div>
+      <div class="field"><label>Description</label><textarea id="d-desc" ${currentUser.role!=='admin'?'disabled':''}>${escapeHtml(t.description)}</textarea></div>
+      <div class="row2">
+        <div class="field"><label>Demandeur</label><input id="d-demandeur" type="text" value="${escapeHtml(t.demandeur)}" ${currentUser.role!=='admin'?'disabled':''}></div>
+        <div class="field"><label>Assigné à</label><input id="d-assigne" type="text" value="${escapeHtml(t.assigne)}" ${currentUser.role!=='admin'?'disabled':''}></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Type de problème</label><select id="d-type" ${currentUser.role!=='admin'?'disabled':''}>${TYPES.map(x=>`<option ${x===t.type?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div class="field"><label>Priorité</label><select id="d-priorite" ${currentUser.role!=='admin'?'disabled':''}>${PRIORITES.map(x=>`<option ${x===t.priorite?'selected':''}>${x}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label>Statut</label><select id="d-statut">${STATUTS.map(x=>`<option ${x===t.statut?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="hist">
+        <h3>Historique des interventions</h3>
+        ${t.historique.slice().reverse().map(h=>`<div class="hist-item"><div class="ts">${fmtDate(h.ts)}</div><div class="txt">${escapeHtml(h.texte)}</div></div>`).join('')}
+        <div class="add-hist">
+          <input id="d-newhist" type="text" placeholder="Ajouter une note d'intervention...">
+          <button class="btn secondary" onclick="addHistory(${t.id})">Ajouter</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      ${currentUser.role==='admin' ? `<button class="btn secondary" style="color:var(--crit);border-color:var(--crit);" onclick="deleteTicket(${t.id})">Supprimer</button>` : ''}
+      <button class="btn secondary" onclick="closeModal()">Fermer</button>
+      <button class="btn" onclick="saveDetail(${t.id})">Enregistrer</button>
+    </div>
+  `);
+}
+
+async function saveDetail(id){
+  const t = tickets.find(x=>x.id===id);
+  if(!t) return;
+  const newStatut = document.getElementById('d-statut').value;
+  const statutChange = newStatut !== t.statut;
+  if(currentUser.role === 'admin'){
+    t.titre = document.getElementById('d-titre').value.trim();
+    t.description = document.getElementById('d-desc').value.trim();
+    t.demandeur = document.getElementById('d-demandeur').value.trim();
+    t.assigne = document.getElementById('d-assigne').value.trim();
+    t.type = document.getElementById('d-type').value;
+    t.priorite = document.getElementById('d-priorite').value;
+  }
+  t.statut = newStatut;
+  t.majLe = new Date().toISOString();
+  if(statutChange){ t.historique.push({ts: t.majLe, texte: `Statut changé à « ${newStatut} » par ${currentUser.nom}.`}); }
+  await saveTickets();
+  closeModal();
+  render();
+}
+
+async function addHistory(id){
+  const t = tickets.find(x=>x.id===id);
+  if(!t) return;
+  const input = document.getElementById('d-newhist');
+  const txt = input.value.trim();
+  if(!txt) return;
+  const now = new Date().toISOString();
+  t.historique.push({ts: now, texte: `${txt} (par ${currentUser.nom})`});
+  t.majLe = now;
+  await saveTickets();
+  openDetail(id);
+}
+
+async function deleteTicket(id){
+  if(!confirm('Supprimer définitivement ce ticket ?')) return;
+  tickets = tickets.filter(t=>t.id!==id);
+  await saveTickets();
+  closeModal();
+  render();
+}
+
+document.getElementById('btnNew').addEventListener('click', openNewTicket);
+document.getElementById('btnUsers').addEventListener('click', openUserManager);
+document.getElementById('search').addEventListener('input', render);
+document.getElementById('filterStatut').addEventListener('change', render);
+document.getElementById('filterPriorite').addEventListener('change', render);
+document.getElementById('filterAssigne').addEventListener('change', render);
+document.getElementById('overlay').addEventListener('click', (e)=>{ if(e.target.id==='overlay') closeModal(); });
+document.getElementById('btnLogin').addEventListener('click', handleLoginSubmit);
+document.getElementById('login-pass').addEventListener('keydown', (e)=>{ if(e.key==='Enter') handleLoginSubmit(); });
+
+initLogin();
+</script>
+</body>
+</html>
